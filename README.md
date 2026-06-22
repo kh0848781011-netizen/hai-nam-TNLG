@@ -30,8 +30,7 @@ hainam-technologies/
 │   └── documents/
 │       └── hoso-nang-luc.docx    # Hồ sơ năng lực công ty
 │
-├── docs/                         # Tài liệu nội bộ (không deploy)
-│   └── ĐIỀU 1.docx               # Điều lệ công ty (nội bộ)
+├── docs/                         # Tài liệu nội bộ
 │
 ├── docker/                       # Cấu hình Docker (không deploy)
 │   ├── docker-compose.yml
@@ -101,17 +100,6 @@ npx wrangler pages deploy .
 Pages Functions nằm trong `src/functions/api/`. Cloudflare tự động ánh xạ:
 - `src/functions/api/contact.js` → `POST /api/contact`
 
----
-
-## Tài liệu (Docs)
-
-Tài liệu nội bộ đặt trong `docs/`:
-
-| File | Mô tả | Bảo mật |
-|---|---|---|
-| `docs/ĐIỀU 1.docx` | Điều lệ / quy định công ty | Nội bộ — không phục vụ trên web |
-
-Để mở tài liệu, mở trực tiếp từ thư mục `docs/` trên máy.
 
 ---
 
@@ -144,6 +132,5 @@ git push origin main
 ## Ghi chú bảo mật
 
 - `.env`, `.dev.vars` đã bị chặn trong `.gitignore`
-- `ĐIỀU 1.docx` trong `docs/` là tài liệu nội bộ, **không được deploy** lên Cloudflare
 - Docker config (`docker/`) để chạy local, không deploy lên Cloudflare
 - Luôn kiểm tra `git status` trước khi commit để không lọt secret
