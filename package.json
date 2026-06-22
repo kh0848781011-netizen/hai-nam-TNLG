@@ -1,0 +1,23 @@
+{
+  "name": "hainam-technologies",
+  "version": "2.0.0",
+  "description": "Website Công ty TNHH Kỹ Thuật Công Nghệ Hải Nam — giải pháp kỹ thuật điện chuyên nghiệp",
+  "main": "src/server.js",
+  "scripts": {
+    "dev": "node src/server.js",
+    "start": "node src/server.js"
+  },
+  "keywords": [
+    "hainam",
+    "electrical",
+    "engineering",
+    "vietnam"
+  ],
+  "author": "Hai Nam Technologies",
+  "license": "UNLICENSED",
+  "private": true,
+  "dependencies": {
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2"
+  }
+}

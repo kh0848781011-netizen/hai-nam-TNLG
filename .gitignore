@@ -1,0 +1,41 @@
+# ============================================================
+# HAI NAM TECHNOLOGIES — .gitignore
+# ============================================================
+
+# ----- Node.js -----
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# ----- Environment variables (TUYỆT ĐỐI KHÔNG COMMIT) -----
+.env
+.env.local
+.env.production
+.dev.vars
+
+# ----- OS files -----
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+
+# ----- IDE -----
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+
+# ----- Logs -----
+*.log
+logs/
+
+# ----- Cloudflare Wrangler -----
+.wrangler/
+
+# ----- Build / Temp -----
+dist/
+build/
+.tmp/
+*.tsbuildinfo
