@@ -28,6 +28,7 @@ const express = require('express');
 const path = require('path');
 const fs = require('fs');
 require('dotenv').config(); // Load .env vào process.env
+const { Resend } = require('resend');
 
 /**
  * MẪU: Cách đọc biến môi trường an toàn
@@ -72,8 +73,8 @@ app.use((req, res, next) => {
     res.setHeader(
         'Content-Security-Policy',
         "default-src 'self'; " +
-        "script-src 'self' https://cdn.tailwindcss.com https://cdnjs.cloudflare.com https://static.cloudflareinsights.com; " +
-        "style-src 'self' https://cdn.tailwindcss.com https://cdnjs.cloudflare.com https://fonts.googleapis.com; " +
+        "script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://cdnjs.cloudflare.com https://static.cloudflareinsights.com; " +
+        "style-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://cdnjs.cloudflare.com https://fonts.googleapis.com; " +
         "font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com; " +
         "img-src 'self' data:; " +
         "connect-src 'self' https://static.cloudflareinsights.com; " +
@@ -92,7 +93,7 @@ app.use('/assets', (req, res, next) => {
 });
 
 // Phục vụ file tĩnh từ thư mục gốc
-app.use(express.static(path.join(__dirname), {
+app.use(express.static(path.join(__dirname, '..'), {
     setHeaders: (res, filePath) => {
         // Cache HTML ngắn
         if (path.extname(filePath) === '.html') {
@@ -177,6 +178,104 @@ app.post('/api/auth/register', (req, res) => {
 });
 
 /**
+ * POST /api/contact
+ * Gửi email liên hệ qua Resend API
+ * Body: { name, phone, email?, service?, message? }
+ */
+app.post('/api/contact', async (req, res) => {
+    const { name, phone, email, service, message } = req.body;
+
+    // --- Validation ---
+    if (!name || !name.trim()) {
+        return res.status(400).json({ error: 'Vui lòng nhập họ tên.' });
+    }
+
+    if (!phone || !/^(?:84|0)[3-9][0-9]{8}$/.test(phone)) {
+        return res.status(400).json({ error: 'Số điện thoại không hợp lệ.' });
+    }
+
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        return res.status(400).json({ error: 'Email không hợp lệ.' });
+    }
+
+    // --- Kiểm tra Resend API key ---
+    const RESEND_API_KEY = process.env.RESEND_API_KEY;
+    const TO_EMAIL = process.env.TO_EMAIL || 'info@hainam.com.vn';
+    const FROM_EMAIL = process.env.FROM_EMAIL || 'noreply@hainam.com.vn';
+
+    if (!RESEND_API_KEY) {
+        // Nếu không có key, giả lập thành công (dev mode)
+        console.log('[Contact] DEV MODE — email would be sent:', { name, phone, email, service, message });
+        return res.json({
+            success: true,
+            message: 'Cảm ơn bạn! Chúng tôi đã nhận được yêu cầu và sẽ liên hệ trong 24h.'
+        });
+    }
+
+    try {
+        const resend = new Resend(RESEND_API_KEY);
+
+        // Map dịch vụ -> nhãn tiếng Việt
+        const serviceLabels = {
+            'thí-nghiệm-tba': 'Thí nghiệm & Kiểm định Trạm Biến Áp',
+            'năng-lượng-mặt-trời': 'Hệ thống Năng lượng Mặt trời',
+            'điện-trung-hạ-thế': 'Thiết kế & Thi công Điện Trung – Hạ thế',
+            'tủ-điện': 'Tủ điện Công nghiệp (MSB, DB, ATS)',
+            'sửa-chữa': 'Sửa chữa, Cải tạo & Nâng cấp',
+            'khác': 'Khác',
+        };
+        const serviceLabel = serviceLabels[service] || 'Không xác định';
+
+        // Email HTML template
+        const emailHtml = `
+            <div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;">
+                <div style="background:linear-gradient(135deg,#003399,#002b7a);padding:24px 32px;text-align:center;">
+                    <h1 style="color:#f59e0b;font-size:20px;margin:0;">HAI NAM TECHNOLOGIES</h1>
+                    <p style="color:rgba(255,255,255,0.6);font-size:13px;">Yêu cầu tư vấn mới</p>
+                </div>
+                <div style="padding:24px 32px;">
+                    <table style="width:100%;border-collapse:collapse;font-size:14px;">
+                        <tr><td style="padding:8px 0;color:#64748b;width:120px;">Họ tên</td>
+                            <td style="padding:8px 0;font-weight:600;color:#1e293b;">${name}</td></tr>
+                        <tr><td style="padding:8px 0;color:#64748b;">SĐT</td>
+                            <td style="padding:8px 0;font-weight:600;color:#1e293b;">${phone}</td></tr>
+                        ${email ? `<tr><td style="padding:8px 0;color:#64748b;">Email</td>
+                            <td style="padding:8px 0;font-weight:600;color:#1e293b;">${email}</td></tr>` : ''}
+                        <tr><td style="padding:8px 0;color:#64748b;">Dịch vụ</td>
+                            <td style="padding:8px 0;font-weight:600;color:#1e293b;">${serviceLabel}</td></tr>
+                        ${message ? `<tr><td style="padding:8px 0;color:#64748b;vertical-align:top;">Nội dung</td>
+                            <td style="padding:8px 0;color:#1e293b;">${message}</td></tr>` : ''}
+                    </table>
+                </div>
+            </div>
+        `;
+
+        const { data, error } = await resend.emails.send({
+            from: FROM_EMAIL,
+            to: [TO_EMAIL],
+            subject: `[HẢI NAM] Yêu cầu tư vấn từ ${name}`,
+            html: emailHtml,
+            reply_to: email || undefined,
+        });
+
+        if (error) {
+            console.error('[Contact] Resend error:', error);
+            return res.status(500).json({ error: 'Không thể gửi email. Vui lòng thử lại sau.' });
+        }
+
+        console.log('[Contact] Email sent:', data?.id);
+        return res.json({
+            success: true,
+            message: 'Cảm ơn bạn! Chúng tôi đã nhận được yêu cầu và sẽ liên hệ trong 24h.',
+            id: data?.id,
+        });
+    } catch (error) {
+        console.error('[Contact] Error:', error);
+        return res.status(500).json({ error: 'Lỗi máy chủ. Vui lòng thử lại sau.' });
+    }
+});
+
+/**
  * GET /api/health
  * Health check cho monitoring
  */
@@ -192,7 +291,7 @@ app.get('/api/health', (req, res) => {
 // FALLBACK: SPA support (cho các route không match)
 // ============================================================
 app.get('*', (req, res) => {
-    res.sendFile(path.join(__dirname, 'index.html'));
+    res.sendFile(path.join(__dirname, '..', 'index.html'));
 });
 
 // ============================================================

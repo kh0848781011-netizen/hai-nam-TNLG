@@ -39,3 +39,6 @@ dist/
 build/
 .tmp/
 *.tsbuildinfo
+
+# ----- Docker (local only, not for deploy) -----
+docker/

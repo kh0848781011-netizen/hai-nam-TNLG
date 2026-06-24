@@ -1,136 +1,125 @@
-# CÔNG TY TNHH KỸ THUẬT CÔNG NGHỆ HẢI NAM
+# HAI NAM TECHNOLOGIES — Official Website
 
-Website chính thức — chuyên thí nghiệm, kiểm định trạm biến áp, năng lượng mặt trời, thiết kế & thi công điện trung hạ thế, tủ điện công nghiệp.
+**Hai Nam Technologies Co., Ltd.** is a Vietnamese electrical engineering company specializing in transformer station testing & inspection, solar energy solutions, medium/low-voltage electrical design & construction, and industrial electrical panels.
+
+This is the official company website — a static site deployed on **Cloudflare Pages** with a Node.js/Express local development server.
 
 ---
 
-## Cấu trúc thư mục
+## Project Structure
 
 ```
 hainam-technologies/
 │
-├── src/                          # Mã nguồn chính
-│   ├── functions/
-│   │   └── api/
-│   │       └── contact.js        # Cloudflare Pages Function (gửi email)
-│   └── server.js                 # Express dev server (chạy local)
+├── assets/                       # Static assets
+│   ├── css/style.css             # Custom stylesheets
+│   ├── js/main.js                # Main JavaScript
+│   ├── images/                   # Images (logo, about photos, ...)
+│   └── documents/                # Documents (hoso-nang-luc.docx)
 │
-├── assets/                       # Tài nguyên tĩnh
-│   ├── css/
-│   │   └── style.css             # Tuỳ chỉnh giao diện
-│   ├── images/
-│   │   ├── logo.png              # Logo chính
-│   │   ├── logo-200.png          # Logo 200px
-│   │   ├── logo-500.png          # Logo 500px
-│   │   ├── HAI NAM TECHNOLOGIES.png
-│   │   ├── Về Hải Nam.png        # Ảnh giới thiệu
-│   │   └── LO GO Hai Nam.pdf     # Logo dạng PDF
-│   ├── js/
-│   │   └── main.js               # JavaScript chính
-│   └── documents/
-│       └── hoso-nang-luc.docx    # Hồ sơ năng lực công ty
+├── src/                          # Source code
+│   ├── functions/api/contact.js  # Cloudflare Pages Function (email via Resend)
+│   └── server.js                 # Express dev server
 │
-├── docs/                         # Tài liệu nội bộ
-│
-├── docker/                       # Cấu hình Docker (không deploy)
-│   ├── docker-compose.yml
-│   ├── Dockerfile
-│   ├── .dockerignore
-│   └── nginx.conf
-│
-├── index.html                    # Trang chủ (entry point)
-├── _headers                      # Cloudflare Pages headers
-├── .env                          # Biến môi trường local (KHÔNG commit)
-├── .env.example                  # Mẫu biến môi trường
-├── .dev.vars                     # Secrets local cho Wrangler
+├── index.html                    # Main entry point
+├── _headers                      # Cloudflare Pages headers config
+├── .env                          # Local environment variables (DO NOT COMMIT)
+├── .env.example                  # Environment variables template
 ├── .gitignore
-├── wrangler.toml                 # Cấu hình Cloudflare
+├── wrangler.toml                 # Cloudflare configuration
 ├── package.json
 └── README.md
 ```
 
 ---
 
-## Hướng dẫn cài đặt
+## Prerequisites
 
-```bash
-# 1. Clone repo
-git clone https://github.com/your-org/hainam-technologies.git
-cd hainam-technologies
-
-# 2. Cài dependencies
-npm install
-
-# 3. Tạo file .env từ mẫu
-cp .env.example .env
-# Sau đó mở .env và điền API key thật
-
-# 4. Chạy local dev server
-npm run dev
-```
-
-Server chạy tại `http://localhost:3000`.
+- **Node.js** >= 18.x
+- **npm** >= 9.x
+- **Wrangler CLI** (for Cloudflare deployment): `npm install -g wrangler`
 
 ---
 
-## Cách build và chạy
-
-### Local dev (Node.js + Express)
+## Local Development
 
 ```bash
-# Dev server (tự động load .env)
+# 1. Install dependencies
+npm install
+
+# 2. Create .env file from template
+cp .env.example .env
+# Then open .env and add your real API keys (RESEND_API_KEY, etc.)
+
+# 3. Start the dev server
 npm run dev
 
-# Hoặc trực tiếp
-node src/server.js
+# 4. Open browser at:
+#    http://localhost:3000
 ```
 
-Mọi logic server nằm trong `src/server.js`. Các route API được định nghĩa tại đây.
+The server uses **Express.js** to serve static files from the root directory and API routes under `/api/*`.
 
-### Cloudflare Pages Functions
+---
+
+## Production Deployment (Cloudflare Pages)
+
+### Manual Deployment
 
 ```bash
-# Dev Functions local với Wrangler
-npx wrangler pages dev . --bindings
+# 1. Install Wrangler (if not already installed)
+npm install -g wrangler
 
-# Deploy lên Cloudflare
+# 2. Authenticate with Cloudflare
+wrangler login
+
+# 3. Deploy
 npx wrangler pages deploy .
 ```
 
-Pages Functions nằm trong `src/functions/api/`. Cloudflare tự động ánh xạ:
-- `src/functions/api/contact.js` → `POST /api/contact`
+### Git-based Auto Deployment
 
-
----
-
-## Biến môi trường
-
-Xem `.env.example` để biết danh sách đầy đủ.
-
-**Quan trọng:** Không bao giờ commit `.env` lên Git. Secret phải được đặt trên Cloudflare Dashboard:
-1. **Pages > your-project > Settings > Environment Variables**
-2. Thêm `RESEND_API_KEY`, `TO_EMAIL`, `FROM_EMAIL`
+1. Push code to GitHub/GitLab
+2. Go to **Cloudflare Dashboard > Pages > Create > Connect to Git**
+3. Select the repository and branch (usually `main`)
+4. Build settings:
+   - **Build command:** leave blank
+   - **Build output directory:** `.`
+5. Save — every `git push` will automatically build & deploy
 
 ---
 
-## Deploy lên Cloudflare
+## Environment Variables on Cloudflare Dashboard
 
-```bash
-# 1. Đẩy code lên Git
-git add .
-git commit -m "..."
-git push origin main
+When deploying to Cloudflare, **do NOT use a `.env` file**. Instead, configure variables in the Dashboard:
 
-# 2. Kết nối repo với Cloudflare Pages (làm 1 lần)
-#    Dashboard > Pages > Create > Connect to Git
+1. Go to **Cloudflare Dashboard > Pages > your-project > Settings > Environment Variables**
+2. Add the following variables (for both **Production** and **Preview**):
 
-# 3. Mỗi lần git push → Cloudflare tự động build & deploy
-```
+| Variable        | Example                  | Description                |
+|-----------------|--------------------------|----------------------------|
+| `RESEND_API_KEY`| `re_xxxxxxxxxxxx`        | Resend email API key       |
+| `TO_EMAIL`      | `info@hainam.com.vn`     | Recipient email for contact|
+| `FROM_EMAIL`    | `noreply@hainam.com.vn`  | Sender email address       |
+
+3. For secret values, enable **Encrypt** to protect them.
+
+> **Important:** `.env` is for local development only. Cloudflare uses Dashboard variables — do NOT upload `.env` to Git.
 
 ---
 
-## Ghi chú bảo mật
+## Security Guidelines
 
-- `.env`, `.dev.vars` đã bị chặn trong `.gitignore`
-- Docker config (`docker/`) để chạy local, không deploy lên Cloudflare
-- Luôn kiểm tra `git status` trước khi commit để không lọt secret
+- **Never commit `.env` or `.dev.vars` to Git.** These are already blocked by `.gitignore`.
+- Always check `git status` before committing to ensure no secrets leak.
+- Cloudflare secrets must be set on **Dashboard > Pages > Settings > Environment Variables**.
+
+---
+
+## Notes
+
+- The site uses **Tailwind CSS CDN** for styling (no build step required).
+- Custom styles are in `assets/css/style.css` as a fallback and for animations.
+- All asset paths are **relative** (e.g., `assets/images/logo.png`) for compatibility with Cloudflare Pages.
+- The `_headers` file configures HTTP security headers and caching policies for Cloudflare Pages.
+- Logo PDF in `assets/images/` is for printing purposes and is not served directly.

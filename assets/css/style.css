@@ -1,5 +1,36 @@
 /* ============================================================
  * HAI NAM TECHNOLOGIES — Custom Styles
+ * Phiên bản: v2.0 - Tái cấu trúc toàn diện
+ * Tác giả: Hai Nam Technologies
+ * ============================================================ */
+
+/* ============================================================
+ * 1. CSS RESET — Fix lỗi icon khổng lồ & layout vỡ
+ * ============================================================ */
+
+/* Reset toàn bộ margin/padding, box-sizing chuẩn border-box */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+/* Chặn icon/SVG phóng to bất thường khi Tailwind CDN không load */
+svg {
+    width: 1em;
+    height: 1em;
+    flex-shrink: 0;
+}
+
+/* Chặn ảnh phóng to vỡ layout — fallback khi Tailwind không load */
+img {
+    max-width: 100% !important;
+    height: auto !important;
+    display: block;
+}
+
+/* ============================================================
+ * 2. BIẾN MÀU SẮC (CSS Custom Properties)
  * ============================================================ */
 
 :root {
@@ -9,7 +40,35 @@
     --text-light: #FFFFFF;
 }
 
-/* Hover-lift effect for cards and interactive elements */
+/* ============================================================
+ * 3. THIẾT LẬP CHUNG
+ * ============================================================ */
+
+html {
+    scroll-behavior: smooth;
+}
+
+/* ============================================================
+ * 4. LOGO — Header
+ * ============================================================ */
+
+/* Logo header: kích thước 150px, hiệu ứng mượt khi hover */
+.logo-img {
+    width: 150px;
+    height: auto;
+    object-fit: contain;
+    transition: all 0.3s ease;
+}
+
+.logo-img:hover {
+    opacity: 0.85;
+    transform: scale(1.05);
+}
+
+/* ============================================================
+ * 5. HIỆU ỨNG HOVER-LIFT (thẻ, card, button)
+ * ============================================================ */
+
 .hover-lift {
     transition: transform 0.3s ease, box-shadow 0.3s ease;
 }
@@ -19,22 +78,40 @@
     box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
 }
 
-/* Custom gradient for Hero section */
+/* ============================================================
+ * 6. SERVICE CARD — Hiệu ứng hover & box-shadow
+ * ============================================================ */
+
+/* Service item (thẻ con bên trong): box-shadow đẹp hơn khi hover */
+.service-item {
+    transition: transform 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94),
+                box-shadow 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    cursor: default;
+}
+
+.service-item:hover {
+    transform: translateY(-6px);
+    box-shadow:
+        0 12px 24px rgba(0, 51, 153, 0.12),
+        0 4px 8px rgba(0, 51, 153, 0.06);
+}
+
+/* ============================================================
+ * 7. HERO GRADIENT & ACCENT BORDER
+ * ============================================================ */
+
 .bg-hero-gradient {
     background: linear-gradient(135deg, var(--primary-blue) 0%, #001a4d 100%);
 }
 
-/* Accent border for sections */
 .border-accent {
     border-left: 5px solid var(--accent-orange);
 }
 
-/* Smooth scrolling for the whole page */
-html {
-    scroll-behavior: smooth;
-}
+/* ============================================================
+ * 8. FLOATING ACTION BUTTON (FAB) ANIMATIONS
+ * ============================================================ */
 
-/* FAB Animations */
 @keyframes fab-pulse-blue {
     0% { box-shadow: 0 0 0 0 rgba(0, 104, 255, 0.7); }
     70% { box-shadow: 0 0 0 10px rgba(0, 104, 255, 0); }
@@ -56,10 +133,10 @@ html {
 }
 
 /* ============================================================
- * MODAL OVERLAY — Fade-in animation & styles
+ * 9. MODAL — Overlay & Content
  * ============================================================ */
 
-/* Overlay nền mờ */
+/* Overlay nền mờ + blur */
 .modal-overlay {
     position: fixed;
     inset: 0;
@@ -89,17 +166,25 @@ html {
     z-index: 50;
 }
 
-/* Animation fade-in cho overlay */
-@keyframes fadeIn {
-    from {
-        opacity: 0;
-    }
-    to {
-        opacity: 1;
-    }
+/* Trạng thái fade-out: pointer-events để không chặn hover bên dưới */
+.modal-overlay.fade-out {
+    pointer-events: none;
+    animation: fadeOut 0.25s ease-in forwards;
 }
 
-/* Animation slide-up cho content */
+/* Animation: fade-in overlay */
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+/* Animation: fade-out overlay (khi đóng modal) */
+@keyframes fadeOut {
+    from { opacity: 1; }
+    to { opacity: 0; }
+}
+
+/* Animation: slide-up content */
 @keyframes slideUp {
     from {
         opacity: 0;
@@ -111,28 +196,26 @@ html {
     }
 }
 
-/* Trạng thái Hidden dùng display: none + animation disable */
+/* Trạng thái Hidden */
 .modal-overlay.hidden {
     display: none;
 }
 
 /* ============================================================
- * AUTH FORM — Styles riêng
+ * 10. AUTH FORM — Input focus & Password toggle
  * ============================================================ */
 
-/* Input focus ring animation */
 input:focus {
     border-color: var(--primary-blue);
     box-shadow: 0 0 0 3px rgba(0, 51, 153, 0.15);
 }
 
-/* Toggle password icon hover */
 .toggle-pw-btn:hover svg {
     color: var(--primary-blue);
 }
 
 /* ============================================================
- * FAQ ACCORDION
+ * 11. FAQ ACCORDION
  * ============================================================ */
 
 .faq-answer {
@@ -157,7 +240,9 @@ input:focus {
 }
 
 /* ============================================================
- * WORK PROCESS — Timeline connector
+ * 12. WORK PROCESS — Timeline connector
+ *     - Padding-left/right 20px cho mỗi cột
+ *     - Đường kẻ nối giữa các bước
  * ============================================================ */
 
 .process-step {
@@ -165,6 +250,7 @@ input:focus {
     padding-right: 20px;
 }
 
+/* Vẽ đường kẻ dọc nối giữa các bước */
 .process-step:not(:last-child)::after {
     content: '';
     position: absolute;
@@ -183,20 +269,22 @@ input:focus {
 }
 
 /* ============================================================
- * RESPONSIVE — Modals trên mobile
+ * 13. RESPONSIVE — Modals trên mobile
  * ============================================================ */
+
 @media (max-width: 640px) {
     .modal-content {
         padding: 1.25rem;
         border-radius: 0.75rem;
         margin: 0.5rem;
     }
-    
+
     .modal-overlay {
         padding: 0.5rem;
         align-items: flex-end;
     }
-    
+
+    /* Mobile: slide-up từ dưới lên */
     @keyframes slideUp {
         from {
             opacity: 0;
@@ -206,5 +294,127 @@ input:focus {
             opacity: 1;
             transform: translateY(0) scale(1);
         }
+    }
+
+    /* Modal: form elements spacing */
+    .modal-content .space-y-5 > * {
+        margin-bottom: 0.75rem;
+    }
+
+    .modal-content input {
+        padding-top: 0.625rem;
+        padding-bottom: 0.625rem;
+        font-size: 16px !important; /* Chống zoom iOS */
+    }
+}
+
+@media (max-width: 400px) {
+    .modal-content {
+        padding: 1rem;
+        margin: 0.25rem;
+    }
+}
+
+/* ============================================================
+ * 14. RESPONSIVE — Mobile Menu Animation
+ * ============================================================ */
+
+/* Mobile menu: ẩn ban đầu, animate khi mở */
+#mobile-menu {
+    max-height: 0;
+    opacity: 0;
+    overflow: hidden;
+    transition: max-height 0.4s cubic-bezier(0.4, 0, 0.2, 1),
+                opacity 0.3s ease;
+}
+
+#mobile-menu.open {
+    max-height: 500px;
+    opacity: 1;
+}
+
+/* Mobile menu backdrop */
+#menu-backdrop {
+    transition: opacity 0.3s ease;
+    opacity: 0;
+    pointer-events: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.4);
+    z-index: 40;
+}
+
+#menu-backdrop.show {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+/* ============================================================
+ * 15. RESPONSIVE CHUNG — Mobile tối ưu
+ * ============================================================ */
+
+@media (max-width: 640px) {
+    /* Hero: text nhỏ hơn */
+    .hero-title {
+        font-size: 1.75rem;
+        line-height: 1.3;
+    }
+
+    .hero-subtitle {
+        font-size: 1rem;
+    }
+
+    /* About section: image giới hạn chiều cao */
+    #about img {
+        max-height: 250px;
+        width: 100%;
+        object-fit: cover;
+    }
+
+    /* Contact: icon nhỏ hơn */
+    #contact .grid a {
+        padding: 1rem !important;
+    }
+
+    #contact .grid a span:last-child {
+        font-size: 1.125rem !important;
+    }
+
+    /* Footer: logo nhỏ hơn */
+    footer img {
+        height: 8rem !important;
+    }
+
+    footer .text-lg {
+        font-size: 0.875rem;
+    }
+
+    /* Service items: less padding */
+    .service-item {
+        padding: 1.25rem !important;
+    }
+
+    /* Work process connector: ẩn trên mobile */
+    .process-step:not(:last-child)::after {
+        display: none;
+    }
+
+    /* Counter cards: padding hợp lý */
+    #counters .grid > div {
+        padding: 1.25rem !important;
+    }
+}
+
+@media (max-width: 380px) {
+    .hero-title {
+        font-size: 1.5rem;
+    }
+
+    #counters .grid > div {
+        padding: 1rem !important;
+    }
+
+    .modal-content {
+        padding: 0.875rem;
     }
 }

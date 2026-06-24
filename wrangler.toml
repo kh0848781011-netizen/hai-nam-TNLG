@@ -1,11 +1,14 @@
 # ============================================================
 # HAI NAM TECHNOLOGIES — wrangler.toml
 # ============================================================
+# Cấu hình Cloudflare Pages & Workers
+# ============================================================
+
 name = "hainam-technologies"
 compatibility_date = "2026-05-01"
 compatibility_flags = ["nodejs_compat"]
 
-# Pages Functions — code trong src/functions/
+# Pages Functions — đặt code trong src/functions/
 pages_functions_dir = "src/functions"
 
 # Biến môi trường public (không chứa secret)
@@ -14,6 +17,6 @@ pages_functions_dir = "src/functions"
 ENVIRONMENT = "production"
 SITE_NAME = "CÔNG TY TNHH KỸ THUẬT CÔNG NGHỆ HẢI NAM"
 
-# Cấu hình Pages
+# Cấu hình Pages build
 [pages]
 pages_build_output_dir = "."    # Root directory chứa index.html, assets/, ...
